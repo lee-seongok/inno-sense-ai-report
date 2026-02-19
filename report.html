@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inno Sense Pro - Professional AI Report</title>
+
+    <!-- Core Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@300;400;500;600;700;900&display=swap');
+
+        /* 🛡️ ANTI-LOOP ARCHITECTURE: 모든 스타일을 클래스로 격리하여 AI의 무한 반복 현상을 물리적으로 차단 */
+        :root {
+            --inno-blue: #2d62ed;
+            --inno-blue-dark: #1e40af;
+            --inno-bg: #f3f7fa;
+        }
+
+        body {
+            font-family: 'Inter', 'Noto Sans KR', sans-serif;
+            background-color: var(--inno-bg);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            color: #1e293b;
+            font-weight: 700;
+        }
+
+        /* UI Base Components */
+        .inno-card {
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e2e8f0;
+            padding: 2.5rem;
+            position: relative;
+            margin-bottom: 2.5rem;
+        }
+
+        .inno-input {
+            width: 100%;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 0.9rem 1.25rem;
+            outline: none;
+            font-weight: 700;
+            color: #334155;
+            transition: all 0.2s;
+            box-sizing: border-box;
+        }
+
+        .inno-input:focus {
+            border-color: var(--inno-blue);
+            box-shadow: 0 0 0 3px rgba(45, 98, 237, 0.1);
+        }
+
+        .inno-label {
+            font-size: 11px;
+            font-weight: 800;
+            color: #94a3b8;
+            text-transform: uppercase;
+            margin-bottom: 0.6rem;
+            display: block;
+            letter-spacing: 0.05em;
+        }
+
+        /* 버튼 시스템 */
+        .btn-ui {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.8rem;
+            font-size: 0.85rem;
+            font-weight: 900;
+            transition: all 0.2s;
+            cursor: pointer;
+            border: none;
+            white-space: nowrap;
+        }
+
+        .btn-p {
+            background: var(--inno-blue);
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(45, 98, 237, 0.3);
+        }
+
+        .btn-p:hover {
+            background: var(--inno-blue-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn-g {
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+        }
+
+        .btn-g:hover {
+            background: #e2e8f0;
+        }
+
+        /* 🖨️ PRINT & PREVIEW FONT SYSTEM */
+        .table-h {
+            font-weight: 900;
+            background-color: #f1f5f9;
+            color: #64748b;
+            text-transform: uppercase;
+            font-size: 10px;
+            letter-spacing: 0.05em;
+            text-align: left;
+            padding: 12px;
+        }
+
+        .table-c {
+            font-weight: 500;
+            color: #1e293b;
+            font-size: 11.5px;
+            text-align: left;
+            padding: 12px;
+        }
+
+        .h3-section-title {
+            font-size: 12px !important;
+            font-weight: 700 !important;
+            color: white !important;
+            background-color: #000 !important;
+            display: inline-block;
+            padding: 7px 25px 7px 20px;
+            border-radius: 0 25px 25px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 20px;
+            -webkit-print-color-adjust: exact;
+        }
+
+        .summary-box {
+            font-size: 11px !important;
+            font-weight: 600 !important;
+            line-height: 1.9 !important;
+            white-space: pre-wrap;
+            padding: 25px;
+            background-color: #f8fafc;
+            border-radius: 1rem;
+            border: 1px solid #e2e8f0;
+            font-style: normal;
+        }
+
+        .conclusion-box {
+            font-size: 11px !important;
+            font-weight: 700 !important;
+            line-height: 1.8 !important;
+            white-space: pre-wrap;
+            padding: 25px;
+            background-color: #fff;
+            border-radius: 1.5rem;
+            border: 2px solid #cbd5e1;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        @media print {
+            @page {
+                size: A4;
+                margin: 8mm 15mm !important;
+            }
+
+            body {
+                background: white !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .print-only {
+                display: block !important;
+            }
+
+            .print-container {
+                width: 100%;
+                background: white !important;
+                padding: 12mm 0 !important;
+                margin: 0 !important;
+            }
+
+            .print-section {
+                margin-top: 50px !important;
+                margin-bottom: 50px !important;
+            }
+
+            .table-styled {
+                width: 100%;
+                border-collapse: collapse;
+                margin-bottom: 30px;
+                border: 1px solid #cbd5e1;
+            }
+
+            .img-mask {
+                mix-blend-mode: normal !important;
+                background-color: transparent !important;
+            }
+
+            .avoid-bk {
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+
+            .header-title-text {
+                font-size: 22px !important;
+                white-space: nowrap !important;
+                font-weight: 900 !important;
+                text-transform: uppercase;
+            }
+
+            .doc-ref-box {
+                display: flex !important;
+                flex-direction: row !important;
+                align-items: baseline !important;
+                gap: 8px !important;
+                white-space: nowrap !important;
+            }
+        }
+
+        @media screen {
+            .print-only {
+                display: none;
+            }
+
+            .paper-view {
+                background: white;
+                width: 210mm;
+                min-height: 297mm;
+                margin: 40px auto;
+                padding: 25mm 20mm;
+                box-shadow: 0 0 50px rgba(0, 0, 0, 0.15);
+                box-sizing: border-box;
+            }
+
+            .print-section {
+                margin-top: 40px;
+                margin-bottom: 40px;
+            }
+
+            .header-title-text {
+                font-size: 24px;
+                font-weight: 900;
+                white-space: nowrap;
+                text-transform: uppercase;
+            }
+
+            .doc-ref-box {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-end;
+                white-space: nowrap;
+            }
+
+            .table-styled {
+                width: 100%;
+                border-collapse: collapse;
+                margin-bottom: 30px;
+                border: 1px solid #cbd5e1;
+            }
+        }
+
+        .overlay-mask {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .custom-scroll {
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 transparent;
+        }
+
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        @media screen {
+            .paper-view { position: relative; }
+            .print-page-header {
+                position: absolute;
+                top: 8mm; left: 0; right: 0;
+                text-align: right;
+                padding-right: 20mm;
+                font-size: 9px; font-weight: 700; color: #94a3b8;
+            }
+            .print-page-footer {
+                position: absolute;
+                bottom: 8mm; left: 0; right: 0;
+                text-align: left;
+                padding-left: 20mm;
+                font-size: 9px; font-weight: 700; color: #94a3b8;
+            }
+        }
+
+        @media print {
+            .print-page-header {
+                position: fixed;
+                top: 2mm; left: 0; right: 0;
+                text-align: right;
+                font-size: 9px; font-weight: 700; color: #64748b;
+                -webkit-print-color-adjust: exact;
+            }
+            .print-page-footer {
+                position: fixed;
+                bottom: 2mm; left: 0; right: 0;
+                text-align: left;
+                font-size: 9px; font-weight: 700; color: #64748b;
+                -webkit-print-color-adjust: exact;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef, useMemo, useCallback } = React;
+
+        /**
+         * --- 1. 전역 상수 정의 (ReferenceError 방지용 최상단 배치) ---
+         */
+        const CATEGORIES = ['작업준비', 'Loop구성', '세정제 충전', '순환세정', '역방향 세정', 'Drain', 'Rinse', '폐수 회수', '기타'];
+        const PHOTO_TAGS = [
+            { label: '전', val: 'Before', col: 'bg-red-500' },
+            { label: '중', val: 'Process', col: 'bg-amber-500' },
+            { label: '후', val: 'Final', col: 'bg-emerald-500' },
+            { label: '기타', val: 'Other', col: 'bg-slate-500' }
+        ];
+
+        /**
+         * --- 2. 독립 하위 컴포넌트 선언 (Hoisting 보장) ---
+         */
+
+        const Icon = ({ name, size = 18, className = "" }) => {
+            const iconRef = useRef(null);
+            useEffect(() => {
+                if (window.lucide) {
+                    iconRef.current.innerHTML = '';
+                    const i = document.createElement('i');
+                    i.setAttribute('data-lucide', name);
+                    iconRef.current.appendChild(i);
+                    window.lucide.createIcons({ root: iconRef.current, attrs: { width: size, height: size, class: className } });
+                }
+            }, [name, size, className]);
+            return <span ref={iconRef} className="inline-flex items-center justify-center"></span>;
+        };
+
+        const FormField = ({ label, children, className = "" }) => (
+            <div className={`space-y-1 ${className}`}>
+                <label className="inno-label">{label}</label>
+                {children}
+            </div>
+        );
+
+        const SectionWrapper = ({ title, icon, action, children, loading }) => (
+            <section className="inno-card animate-fade-in">
+                <div className="flex items-center justify-between mb-8 pb-4 border-b border-slate-100">
+                    <div className="flex items-center gap-2">
+                        <span className="p-1.5 bg-blue-50 rounded-lg text-blue-600 font-black">{icon}</span>
+                        <h2 className="text-lg text-slate-800 tracking-tight font-black">{title}</h2>
+                    </div>
+                    {action}
+                </div>
+                <div className="relative">
+                    {children}
+                    {loading && (
+                        <div className="absolute inset-0 bg-white/70 backdrop-blur-[2px] z-10 flex flex-col items-center justify-center gap-3 rounded-2xl animate-fade-in">
+                            <Icon name="loader-2" className="animate-spin text-blue-600" size={32} />
+                            <p className="text-xs text-blue-600 font-black uppercase tracking-widest font-sans">AI ANALYZING...</p>
+                        </div>
+                    )}
+                </div>
+            </section>
+        );
+
+        /** 인쇄 컴포넌트 */
+        const PrintLayout = ({ data, settings, isPreview = false }) => {
+            const stamp = settings.footerTarget === 'CEO' ? settings.ceoStamp : settings.managerStamp;
+            const nameTxt = settings.footerTarget === 'CEO'
+                ? `${settings.ceoName} ${settings.ceoTitle}`
+                : `${settings.managerName} ${settings.managerTitle}`;
+
+            return (
+                <div className={isPreview ? "paper-view text-left font-bold" : "print-container text-left font-bold"}>
+                    {settings.printHeader && <div className="print-page-header">{settings.printHeader}</div>}
+                    {settings.printFooter && <div className="print-page-footer">{settings.printFooter}</div>}
+                    <div className="flex justify-between items-center border-b-4 border-slate-900 pb-5 mb-10">
+                        <div className="flex items-center gap-4 flex-1 overflow-hidden">
+                            <div className="h-12 flex items-center shrink-0">
+                                {settings.companyLogo ?
+                                    <img src={settings.companyLogo} className="h-full object-contain img-mask" style={{ display: 'block', backgroundColor: 'transparent' }} /> :
+                                    <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center text-white font-black font-sans">IS</div>}
+                            </div>
+                            <h1 className="header-title-text italic font-sans">Work Completion Report</h1>
+                        </div>
+                        <div className="doc-ref-box">
+                            <p className="text-[9px] text-slate-400 font-bold uppercase tracking-widest shrink-0">Doc Ref.</p>
+                            <p className="text-[11px] font-mono font-black shrink-0">{data.docNo}</p>
+                        </div>
+                    </div>
+
+                    <div className="text-center py-10 mb-10 bg-slate-50 border border-slate-200">
+                        <h2 className="text-2xl font-black mb-1">{data.project || 'PROJECT NAME'}</h2>
+                        <p className="text-slate-500 text-[10px] tracking-[0.5em] uppercase font-bold">{data.date} / 최종 세정 결과 보고서</p>
+                    </div>
+
+                    <table className="table-styled font-sans mb-12">
+                        <tbody>
+                            <tr><th className="w-32 table-h">CLIENT</th><td className="table-c">{data.client || "-"}</td><th className="w-32 table-h">CONTACT</th><td className="table-c">{data.clientContact || "-"}</td></tr>
+                            <tr><th className="table-h">EQUIPMENT</th><td className="table-c">{data.equipmentName || "-"}</td><th className="table-h">DATE</th><td className="table-c">{data.date || "-"}</td></tr>
+                            <tr><th className="table-h">SPECIFICATIONS</th><td colSpan="3" className="table-c">{data.equipmentSpec || "-"}</td></tr>
+                        </tbody>
+                    </table>
+
+                    <div className="print-section avoid-bk font-sans"><h3 className="h3-section-title">1. Chemical Specifications</h3>
+                        <table className="table-styled"><thead className="bg-slate-900 text-white font-black text-[10px]"><tr><th className="p-2.5">PRODUCT NAME</th><th className="w-24 text-center">AMOUNT</th><th className="text-left px-4">NOTE</th></tr></thead>
+                            <tbody className="table-c">{data.chemicals.map(c => (<tr key={c.id}><td>{c.name}</td><td className="text-center">{c.amount}</td><td className="px-4">{c.desc}</td></tr>))}</tbody></table>
+                    </div>
+
+                    <div className="print-section avoid-bk font-sans"><h3 className="h3-section-title">2. Operation Work Schedule</h3>
+                        <table className="table-styled"><thead><tr className="bg-slate-900 text-white text-[10px]"><th>DATE</th><th>TIME</th><th className="text-center">CATEGORY</th><th>CONTENT</th></tr></thead>
+                            <tbody className="table-c">{data.schedule.map(s => (<tr key={s.id}><td>{s.date}</td><td>{s.time}</td><td className="text-center font-bold">{s.category}</td><td>{s.content}</td></tr>))}</tbody></table>
+                    </div>
+
+                    <div className="print-section avoid-bk font-sans"><h3 className="h3-section-title">3. Project Summary</h3><div className="summary-box">{data.overview || "데이터 없음"}</div></div>
+
+                    <div className="print-section font-sans"><h3 className="h3-section-title">4. Photographic Evidence Archive</h3>
+                        <div className="grid grid-cols-2 gap-10">{data.photos.map(p => (
+                            <div key={p.id} className="space-y-4 avoid-bk border border-slate-100 p-4 bg-slate-50/50 rounded-2xl shadow-sm">
+                                <div className="aspect-[4/3] border-2 border-slate-200 overflow-hidden rounded-xl bg-white relative">
+                                    <img src={p.url} className="w-full h-full object-cover" style={{ transform: `rotate(${p.settings.rotate}deg) scale(${p.settings.zoom}) translate(${p.settings.x}px, ${p.settings.y}px)`, filter: `brightness(${p.settings.brightness}%)` }} />
+                                </div>
+                                <div className="px-1"><p className="text-[10px] text-blue-600 font-black uppercase mb-1 tracking-tighter">[{p.category}]</p><p className="text-[11px] leading-tight text-slate-800 font-bold">{p.description || "-"}</p></div>
+                            </div>
+                        ))}</div>
+                    </div>
+
+                    <div className="print-section avoid-bk font-sans"><h3 className="h3-section-title">5. Technical Conclusion</h3><div className="conclusion-box">{data.finalConclusion || "분석 결론 없음"}</div></div>
+
+                    <div className="mt-auto pt-24 border-t-2 border-slate-100 flex justify-between items-center relative font-sans">
+                        <div className="text-[10px] text-slate-400 space-y-1 font-bold"><p>{settings.companyAddress}</p><p>TEL: {settings.companyPhone} | FAX: {settings.companyFax}</p></div>
+                        <div className="text-center relative">
+                            <div className="w-80 border-b-2 border-slate-900 mb-2"></div>
+                            <p className="text-[15px] font-black uppercase tracking-tight">{settings.companyName} {nameTxt} (인)</p>
+                            {stamp && <img src={stamp} className="absolute -top-16 right-10 w-28 h-28 object-contain img-m" style={{ display: 'block', backgroundColor: 'transparent' }} />}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- 3. 핵심 AI 엔진 (3단계 자동 복구 호출) ---
+        async function generateWithAutoFallback(activeKey, requestBody) {
+            try {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${activeKey}`;
+                const res = await fetch(url, { method: 'POST', body: JSON.stringify(requestBody), headers: { 'Content-Type': 'application/json' } });
+                const json = await res.json();
+                if (!json.error) return json;
+            } catch (e) { console.warn("1st Attempt Failed"); }
+
+            try {
+                const url = `https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash:generateContent?key=${activeKey}`;
+                const res = await fetch(url, { method: 'POST', body: JSON.stringify(requestBody), headers: { 'Content-Type': 'application/json' } });
+                const json = await res.json();
+                if (!json.error) return json;
+            } catch (e) { console.warn("2nd Attempt Failed"); }
+
+            try {
+                const listUrl = `https://generativelanguage.googleapis.com/v1beta/models?key=${activeKey}`;
+                const listRes = await fetch(listUrl);
+                const listJson = await listRes.json();
+                const viable = listJson.models?.find(m => m.name.includes("flash") && m.supportedGenerationMethods?.includes("generateContent")) || listJson.models?.[0];
+                if (viable) {
+                    const modelName = viable.name.replace("models/", "");
+                    const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${activeKey}`;
+                    const res = await fetch(url, { method: 'POST', body: JSON.stringify(requestBody), headers: { 'Content-Type': 'application/json' } });
+                    return await res.json();
+                }
+            } catch (e) { console.error("Discovery Failed"); }
+
+            throw new Error("AI 연결 시도 실패. API 키 권한 또는 할당량을 확인하세요.");
+        }
+
+        const imageLib = {
+            optimize: (file, maxW = 1000) => {
+                return new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.readAsDataURL(file);
+                    reader.onload = (e) => {
+                        const img = new Image();
+                        img.src = e.target.result;
+                        img.onload = () => {
+                            const canvas = document.createElement('canvas');
+                            let w = img.width, h = img.height;
+                            if (w > maxW) { h *= maxW / w; w = maxW; }
+                            canvas.width = w; canvas.height = h;
+                            const ctx = canvas.getContext('2d');
+                            ctx.clearRect(0, 0, w, h);
+                            ctx.drawImage(img, 0, 0, w, h);
+                            resolve(canvas.toDataURL('image/png', 0.9));
+                        };
+                    };
+                });
+            },
+            enc: (s) => s ? btoa(encodeURIComponent(s.trim())) : '',
+            dec: (s) => { if (!s) return ''; try { return decodeURIComponent(atob(s)); } catch (e) { return ''; } }
+        };
+
+        // --- 4. 메인 앱 컴포넌트 ---
+        const App = () => {
+            const [viewMode, setViewMode] = useState('input');
+            const [loadingStates, setLoadingStates] = useState({ overview: false, photos: false, final: false });
+            const [toast, setToast] = useState(null);
+            const [modals, setModals] = useState({ setup: false, save: false, ai: false, editor: false });
+
+            /* 💾 [CORE] 파일 시스템 핸들 상태 (세션 동안 유지) */
+            const [currentFileHandle, setCurrentFileHandle] = useState(null);
+            const [lastSaveTime, setLastSaveTime] = useState(null);
+
+            const [editIdx, setEditIdx] = useState(null);
+            const [fName, setFName] = useState('');
+            const fileRef = useRef(null);
+
+            const [formData, setFormData] = useState({
+                docNo: '', date: new Date().toISOString().split('T')[0],
+                client: '', clientContact: '', project: '', equipmentName: '', equipmentSpec: '',
+                overview: '', chemicals: [{ id: 1, name: '', amount: '', desc: '' }],
+                schedule: [{ id: 1, date: '', time: '', category: '작업준비', content: '' }],
+                photos: [], finalConclusion: ''
+            });
+
+            const [settings, setSettings] = useState({
+                companyName: '(주)이노센스', companyAddress: '창원시 성산구 동산로 220번길 23-1 법광빌딩 401호',
+                companyPhone: '055-810-8080', companyFax: '055-810-8181', companyLogo: null,
+                geminiKey: '', ceoName: '이성옥', ceoTitle: '대표이사', ceoStamp: null,
+                managerName: '', managerTitle: '현장 엔지니어', managerStamp: null, footerTarget: 'CEO',
+                printHeader: '', printFooter: ''
+            });
+
+            const [aiBuf, setAiBuf] = useState({ original: '', suggested: '', field: '' });
+
+            useEffect(() => {
+                const saved = localStorage.getItem('inno_pro_v115_key');
+                if (saved) setSettings(p => ({ ...p, geminiKey: imageLib.dec(saved) }));
+            }, []);
+
+
+            useEffect(() => {
+                const d = new Date(formData.date);
+                const yy = d.getFullYear().toString().substring(2);
+                const mm = (d.getMonth() + 1).toString().padStart(2, '0');
+                const dd = d.getDate().toString().padStart(2, '0');
+                setFormData(p => ({ ...p, docNo: `Inno 제${yy}-${mm}${dd}01호` }));
+                if (!fName || fName.startsWith('Inno_')) setFName(`Inno_Report_${yy}${mm}${dd}`);
+            }, [formData.date]);
+
+            const notify = (text, type = 'info') => { setToast({ text, type }); setTimeout(() => setToast(null), 4000); };
+
+            const handleFileOpen = (e) => {
+                const f = e.target.files?.[0];
+                if (!f) return;
+                const r = new FileReader();
+                r.onload = (ev) => {
+                    try { setFormData(JSON.parse(ev.target.result)); notify("데이터 로드 성공", "success"); }
+                    catch (err) { notify("파일 형식이 맞지 않습니다.", "error"); }
+                };
+                r.readAsText(f);
+                e.target.value = '';
+            };
+
+            /** * 💾 [CORE] 지능형 저장 엔진 (SAVE AS + 핸들 추적)
+             * Canvas(Iframe) 환경에서의 보안 제약을 고려하여 설계됨
+             */
+            const handleSaveFileWithPicker = async () => {
+                const jsonString = JSON.stringify(formData, null, 2);
+                const blob = new Blob([jsonString], { type: 'application/json' });
+                const suggestedName = `${fName}.json`;
+
+                let methodUsed = "none";
+
+                try {
+                    // 1. File System Access API 시도 (경로 지정 가능)
+                    if ('showSaveFilePicker' in window) {
+                        try {
+                            const fileHandle = await window.showSaveFilePicker({
+                                suggestedName: suggestedName,
+                                types: [{
+                                    description: 'Inno Project Data (.json)',
+                                    accept: { 'application/json': ['.json'] },
+                                }],
+                            });
+
+                            const writable = await fileHandle.createWritable();
+                            await writable.write(blob);
+                            await writable.close();
+
+                            setCurrentFileHandle(fileHandle);
+                            setLastSaveTime(new Date().toLocaleTimeString());
+                            methodUsed = "picker";
+                            notify(`프로젝트가 저장되었습니다: ${fileHandle.name}`, "success");
+                        } catch (pickerErr) {
+                            if (pickerErr.name === 'AbortError') return; // 사용자가 취소한 경우
+                            if (pickerErr.name === 'SecurityError') {
+                                // Iframe 보안 정책 등으로 인해 차단된 경우 수동 다운로드로 유도
+                                throw new Error("SECURITY_BLOCK");
+                            }
+                            throw pickerErr;
+                        }
+                    } else {
+                        throw new Error("NOT_SUPPORTED");
+                    }
+                } catch (e) {
+                    console.warn("Save Picker fallback activated:", e.message);
+
+                    // 2. Fallback: 표준 다운로드 방식 (경로 지정은 브라우저 설정에 따름)
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = suggestedName;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+
+                    methodUsed = "download";
+                    if (e.message === "SECURITY_BLOCK") {
+                        notify("브라우저 보안 정책(Iframe)으로 인해 '다운로드' 폴더로 자동 저장되었습니다.", "info");
+                    } else {
+                        notify("표준 다운로드 방식으로 저장되었습니다.", "info");
+                    }
+                }
+
+                setModals(p => ({ ...p, save: false }));
+            };
+
+            const runAIAction = async (type) => {
+                if (!settings.geminiKey) { notify("API Key를 먼저 설정해 주세요.", "error"); setModals(p => ({ ...p, setup: true })); return; }
+                const loadKey = type === 'batch-photos' ? 'photos' : (type === 'overview' ? 'overview' : 'final');
+                setLoadingStates(p => ({ ...p, [loadKey]: true }));
+
+                try {
+                    let pmt = "";
+                    const sys = "화학 세정 기술 전문가로서 전문 공학 문장을 생성하십시오. 마크다운 기호 사용 금지.";
+                    if (type === 'overview') {
+                        pmt = `설비: ${formData.equipmentName}\n초안: ${formData.overview}\n전문 사업 개요로 변환하십시오.`;
+                    } else if (type === 'final') {
+                        pmt = `기록: ${formData.photos.map(p => p.description).join('\n')}\n분석하여 최종 보고서를 작성하십시오.`;
+                    } else if (type === 'batch-photos') {
+                        if (formData.photos.length === 0) throw new Error("최적화할 사진 설명이 없습니다.");
+                        pmt = `설명들을 전문 용어로 다듬어 JSON 배열로만 출력: ["문구1", "문구2"]\n입력:\n${formData.photos.map(p => p.description).join('\n')}`;
+                        const json = await generateWithAutoFallback(settings.geminiKey, { contents: [{ parts: [{ text: pmt }] }] });
+                        const pArr = JSON.parse(json.candidates?.[0]?.content?.parts?.[0]?.text.replace(/```json/g, '').replace(/```/g, '').trim());
+                        setFormData(prev => ({ ...prev, photos: prev.photos.map((pt, i) => ({ ...pt, description: pArr[i] || pt.description })) }));
+                        notify("사진 설명 최적화 성공", "success");
+                        return;
+                    }
+                    const json = await generateWithAutoFallback(settings.geminiKey, { contents: [{ parts: [{ text: pmt }] }], systemInstruction: { parts: [{ text: sys }] } });
+                    const text = json.candidates?.[0]?.content?.parts?.[0]?.text;
+                    setAiBuf({ original: type === 'overview' ? formData.overview : formData.finalConclusion, suggested: text.trim(), field: type === 'overview' ? 'overview' : 'finalConclusion' });
+                    setModals(p => ({ ...p, ai: true }));
+                } catch (e) { notify(`AI 오류: ${e.message}`, "error"); }
+                finally { setLoadingStates(p => ({ ...p, [loadKey]: false })); }
+            };
+
+            const addPhoto = async (e) => {
+                const fs = Array.from(e.target.files || []); if (!fs.length) return;
+                setLoadingStates(p => ({ ...p, photos: true }));
+                const res = await Promise.all(fs.map(async f => ({ id: Math.random(), url: await imageLib.optimize(f), category: 'Before', description: '', settings: { rotate: 0, zoom: 1, x: 0, y: 0, brightness: 100 } })));
+                setFormData(p => ({ ...p, photos: [...p.photos, ...res] }));
+                setLoadingStates(p => ({ ...p, photos: false })); e.target.value = '';
+            };
+
+            const movePhoto = (idx, dir) => {
+                const arr = [...formData.photos];
+                const target = idx + dir;
+                if (target < 0 || target >= arr.length) return;
+                [arr[idx], arr[target]] = [arr[target], arr[idx]];
+                setFormData(p => ({ ...p, photos: arr }));
+            };
+
+            return (
+                <div className="min-h-screen">
+                    <input type="file" ref={fileRef} className="hidden" accept=".json" onChange={handleFileOpen} />
+
+                    {toast && (
+                        <div className={`no-print fixed bottom-10 left-1/2 -translate-x-1/2 z-[11000] flex items-center gap-3 px-8 py-4 rounded-2xl shadow-2xl animate-in fade-in duration-300 font-black ${toast.type === 'success' ? 'bg-[#2d62ed] text-white' : toast.type === 'error' ? 'bg-red-600 text-white' : 'bg-slate-800 text-white'}`}>
+                            <Icon name={toast.type === 'success' ? 'check-circle' : toast.type === 'error' ? 'alert-circle' : 'info'} />
+                            <span>{toast.text}</span>
+                        </div>
+                    )}
+
+                    <header className="bg-white px-8 py-3 flex items-center justify-between border-b sticky top-0 z-[500] shadow-sm no-print font-bold font-sans">
+                        <div className="flex items-center gap-2">
+                            <div className="bg-[#2d62ed] p-1.5 rounded-lg shadow-md"><Icon name="shield-check" className="text-white" /></div>
+                            <div><h1 className="text-lg italic font-black leading-none font-sans">INNO SENSE</h1><p className="text-[9px] text-[#2d62ed] uppercase">Precision Report AI</p></div>
+                        </div>
+                        <div className="flex bg-slate-100 p-1 rounded-full border shadow-inner">
+                            <button onClick={() => setViewMode('input')} className={`px-8 py-2 rounded-full text-xs font-black transition-all ${viewMode === 'input' ? "bg-white shadow-sm text-[#2d62ed]" : "text-slate-400"}`}>INPUT</button>
+                            <button onClick={() => setViewMode('preview')} className={`px-8 py-2 rounded-full text-xs font-black transition-all ${viewMode === 'preview' ? "bg-white shadow-sm text-[#2d62ed]" : "text-slate-400"}`}>PREVIEW</button>
+                        </div>
+                        <div className="flex items-center gap-3">
+                            <button onClick={() => fileRef.current.click()} className="btn-ui btn-g font-black"><Icon name="folder-open" size={16} /> 열기</button>
+                            <button onClick={() => setModals(p => ({ ...p, save: true }))} className="btn-ui btn-p shadow-lg font-black font-sans"><Icon name="save" size={16} /> 저장 경로 지정</button>
+                            <button onClick={() => setModals(p => ({ ...p, setup: true }))} className="p-2.5 text-slate-400 hover:bg-slate-100 rounded-xl transition-all font-bold"><Icon name="settings" size={20} /></button>
+                        </div>
+                    </header>
+
+                    <main className="max-w-[1400px] mx-auto mt-8 px-10 no-print animate-fade-in font-bold font-sans">
+                        {viewMode === 'input' ? (
+                            <div className="space-y-10">
+                                <SectionWrapper title="기본 공사 정보" icon={<Icon name="clipboard-list" />}>
+                                    <div className="grid grid-cols-4 gap-6">
+                                        <FormField label="보고서 작성일"><input type="date" value={formData.date} onChange={e => setFormData(p => ({ ...p, date: e.target.value }))} className="inno-input" /></FormField>
+                                        <FormField label="문서번호"><div className="bg-blue-50 border border-blue-100 rounded-xl px-5 py-3.5 text-blue-600 font-mono text-center shadow-inner uppercase">{formData.docNo}</div></FormField>
+                                        <FormField label="고객사"><input value={formData.client} onChange={e => setFormData(p => ({ ...p, client: e.target.value }))} className="inno-input" /></FormField>
+                                        <FormField label="담당자"><input value={formData.clientContact} onChange={e => setFormData(p => ({ ...p, clientContact: e.target.value }))} className="inno-input" /></FormField>
+                                        <FormField label="공사명" className="col-span-3"><input value={formData.project} onChange={e => setFormData(p => ({ ...p, project: e.target.value }))} className="inno-input" /></FormField>
+                                        <FormField label="설비명"><input value={formData.equipmentName} onChange={e => setFormData(p => ({ ...p, equipmentName: e.target.value }))} className="inno-input" /></FormField>
+                                        <FormField label="설비 규격" className="col-span-4"><textarea rows={2} value={formData.equipmentSpec} onChange={e => setFormData(p => ({ ...p, equipmentSpec: e.target.value }))} className="inno-input resize-none" /></FormField>
+                                    </div>
+                                </SectionWrapper>
+
+                                <SectionWrapper title="세정제 정보" icon={<Icon name="beaker" />} action={<button onClick={() => setFormData(p => ({ ...p, chemicals: [...p.chemicals, { id: Date.now(), name: '', amount: '', desc: '' }] }))} className="btn-ui btn-g font-black"><Icon name="plus" size={14} /> 추가</button>}>
+                                    <div className="space-y-4 font-bold">{formData.chemicals.map(c => (
+                                        <div key={c.id} className="grid grid-cols-12 gap-4 bg-slate-50 p-4 rounded-2xl border items-end shadow-sm font-bold">
+                                            <FormField label="약품명" className="col-span-5"><input value={c.name} onChange={e => setFormData({ ...formData, chemicals: formData.chemicals.map(i => i.id === c.id ? { ...i, name: e.target.value } : i) })} className="inno-input bg-white" /></FormField>
+                                            <FormField label="소모량" className="col-span-2"><input value={c.amount} onChange={e => setFormData({ ...formData, chemicals: formData.chemicals.map(i => i.id === c.id ? { ...i, amount: e.target.value } : i) })} className="inno-input bg-white" /></FormField>
+                                            <FormField label="비고" className="col-span-4"><input value={c.desc} onChange={e => setFormData({ ...formData, chemicals: formData.chemicals.map(i => i.id === c.id ? { ...i, desc: e.target.value } : i) })} className="inno-input bg-white" /></FormField>
+                                            <div className="col-span-1 pb-3 flex justify-center font-bold"><button onClick={() => setFormData(p => ({ ...p, chemicals: p.chemicals.filter(i => i.id !== c.id) }))} className="text-red-400 font-bold"><Icon name="trash-2" size={18} /></button></div>
+                                        </div>
+                                    ))}</div>
+                                </SectionWrapper>
+
+                                <SectionWrapper title="공사 일정표" icon={<Icon name="calendar" />} action={<button onClick={() => setFormData(p => ({ ...p, schedule: [...p.schedule, { id: Date.now(), date: '', time: '', category: '작업준비', content: '' }] }))} className="btn-ui btn-g font-black"><Icon name="plus" size={14} /> 추가</button>}>
+                                    <table className="w-full text-sm border rounded-2xl overflow-hidden shadow-sm">
+                                        <thead className="bg-[#f8fafc] border-b font-sans">
+                                            <tr><th className="p-4 text-slate-500 uppercase text-[10px]">날짜</th><th className="p-4 text-slate-500 uppercase text-[10px]">시간</th><th className="p-4 text-slate-500 uppercase text-[10px]">분류</th><th className="p-4 text-left text-[10px]">내용</th><th className="w-16"></th></tr>
+                                        </thead>
+                                        <tbody>{formData.schedule.map(s => (
+                                            <tr key={s.id} className="border-b last:border-0 font-bold text-slate-600">
+                                                <td className="p-2 border-r text-center font-bold"><input value={s.date} onChange={e => setFormData({ ...formData, schedule: formData.schedule.map(i => i.id === s.id ? { ...i, date: e.target.value } : i) })} className="w-full text-center outline-none bg-transparent" placeholder="MMDD" /></td>
+                                                <td className="p-2 border-r text-center font-bold"><input value={s.time} onChange={e => setFormData({ ...formData, schedule: formData.schedule.map(i => i.id === s.id ? { ...i, time: e.target.value } : i) })} className="w-full text-center outline-none bg-transparent" placeholder="HHMM" /></td>
+                                                <td className="p-2 border-r text-center font-black"><select value={s.category} onChange={e => setFormData({ ...formData, schedule: formData.schedule.map(i => i.id === s.id ? { ...i, category: e.target.value } : i) })} className="bg-transparent outline-none font-sans font-bold">{CATEGORIES.map(cat => <option key={cat}>{cat}</option>)}</select></td>
+                                                <td className="p-2 px-4 text-left font-black font-sans font-bold"><input value={s.content} onChange={e => setFormData({ ...formData, schedule: formData.schedule.map(i => i.id === s.id ? { ...i, content: e.target.value } : i) })} className="w-full outline-none bg-transparent" /></td>
+                                                <td className="p-2 text-center font-bold"><button onClick={() => setFormData(p => ({ ...p, schedule: p.schedule.filter(i => i.id !== s.id) }))} className="text-red-400 font-bold"><Icon name="trash-2" size={16} /></button></td>
+                                            </tr>
+                                        ))}</tbody>
+                                    </table>
+                                </SectionWrapper>
+
+                                <SectionWrapper title="사업 개요" icon={<Icon name="message-square" className="text-orange-500" />} action={<button onClick={() => runAIAction('overview')} disabled={loadingStates.overview} className="btn-ui btn-p font-bold"><Icon name="sparkles" size={14} /> AI 도우미</button>} loading={loadingStates.overview}>
+                                    <textarea rows={6} value={formData.overview} onChange={e => setFormData(p => ({ ...p, overview: e.target.value }))} className="inno-input h-48 leading-relaxed shadow-inner font-bold" placeholder="사업 개요 입력..." />
+                                </SectionWrapper>
+
+                                <SectionWrapper title="상세 공사 내역" icon={<Icon name="image" className="text-purple-500" />} action={
+                                    <div className="flex gap-2 font-bold">
+                                        <button onClick={() => runAIAction('batch-photos')} disabled={loadingStates.photos || formData.photos.length === 0} className="btn-ui btn-g active:scale-95 font-black font-bold"><Icon name="wand-2" size={14} /> 전체 AI 최적화</button>
+                                        <label className="btn-ui btn-p cursor-pointer font-black font-sans font-bold"><Icon name="plus" size={14} /> 사진 추가<input type="file" multiple className="hidden" accept="image/*" onChange={addPhoto} /></label>
+                                    </div>
+                                } loading={loadingStates.photos}>
+                                    <div className="grid grid-cols-3 gap-8 font-bold">{formData.photos.map((p, i) => (
+                                        <div key={p.id} className="group bg-slate-50 border rounded-[2rem] p-6 shadow-sm hover:shadow-xl transition-all">
+                                            <div className="aspect-[4/3] bg-white rounded-2xl border-2 border-dashed mb-4 overflow-hidden relative flex items-center justify-center font-black">
+                                                {p.url ? <img src={p.url} className="w-full h-full object-cover transition-all" style={{ transform: `rotate(${p.settings.rotate}deg) scale(${p.settings.zoom}) translate(${p.settings.x}px, ${p.settings.y}px)` }} /> : <Icon name="image" size={40} className="text-slate-200" />}
+                                                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-3 font-bold">
+                                                    <div className="flex gap-2 font-bold">
+                                                        <button onClick={() => movePhoto(i, -1)} disabled={i === 0} className="p-2 bg-white rounded-lg text-blue-600 disabled:opacity-30 font-bold"><Icon name="arrow-left" /></button>
+                                                        <button onClick={() => { setEditIdx(i); setModals(p => ({ ...p, editor: true })); }} className="p-2 bg-white rounded-lg text-slate-800 shadow-md font-black font-bold"><Icon name="settings" /></button>
+                                                        <button onClick={() => movePhoto(i, 1)} disabled={i === formData.photos.length - 1} className="p-2 bg-white rounded-lg text-blue-600 disabled:opacity-30 font-bold"><Icon name="arrow-right" /></button>
+                                                    </div>
+                                                    <button onClick={() => setFormData(v => ({ ...v, photos: v.photos.filter(it => it.id !== p.id) }))} className="p-2 bg-white rounded-lg text-red-500 shadow-md font-bold font-sans"><Icon name="trash-2" /></button>
+                                                </div>
+                                            </div>
+                                            <div className="space-y-4 font-bold">
+                                                <div className="flex gap-1 overflow-x-auto font-bold">{PHOTO_TAGS.map(cat => (<button key={cat.val} onClick={() => setFormData(v => ({ ...v, photos: v.photos.map(it => it.id === p.id ? { ...it, category: cat.val } : it) }))} className={`py-1.5 px-2 rounded-lg text-[9px] font-black ${p.category === cat.val ? "bg-blue-600 text-white shadow-sm" : "bg-white text-slate-400 border"}`}>{cat.label}</button>))}</div>
+                                                <textarea value={p.description} onChange={e => setFormData(v => ({ ...v, photos: v.photos.map(it => it.id === p.id ? { ...it, description: e.target.value } : it) }))} className="inno-input text-xs h-24 font-bold" placeholder="설명..." />
+                                            </div>
+                                        </div>
+                                    ))}</div>
+                                </SectionWrapper>
+
+                                <SectionWrapper title="최종 보고서" icon={<Icon name="clipboard-check" className="text-indigo-500" />} action={<button onClick={() => runAIAction('final')} disabled={loadingStates.final} className="btn-ui btn-p font-black font-bold"><Icon name="sparkles" size={14} /> 종합 분석</button>} loading={loadingStates.final}>
+                                    <textarea rows={10} value={formData.finalConclusion} onChange={e => setFormData(p => ({ ...p, finalConclusion: e.target.value }))} className="inno-input h-64 resize-none report-sync shadow-inner font-bold" />
+                                </SectionWrapper>
+                            </div>
+                        ) : (
+                            <div className="flex flex-col items-center gap-10 no-print font-bold">
+                                <button onClick={() => window.print()} className="px-12 py-6 bg-[#2d62ed] text-white rounded-full font-black shadow-2xl flex items-center gap-3 hover:scale-105 active:scale-95 transition-all text-lg font-sans font-black"><Icon name="printer" size={24} /> 리포트 인쇄 실행</button>
+                                <div className="bg-slate-500 p-10 rounded-2xl shadow-inner max-h-[85vh] overflow-auto border-[10px] border-slate-600 custom-scrollbar font-bold">
+                                    <PrintLayout data={formData} settings={settings} isPreview={true} />
+                                </div>
+                            </div>
+                        )}
+                    </main>
+
+                    <div className="print-only"><PrintLayout data={formData} settings={settings} isPreview={false} /></div>
+
+                    {/* --- 모달 시스템 --- */}
+                    {modals.setup && (
+                        <div className="overlay-mask font-sans font-bold">
+                            <div className="bg-white w-full max-w-4xl rounded-[3.5rem] shadow-2xl flex flex-col h-[85vh] overflow-hidden animate-fade-in font-black font-sans font-bold">
+                                <div className="p-10 text-center flex flex-col items-center bg-slate-50 relative border-b font-black font-sans font-bold">
+                                    <button onClick={() => setModals(p => ({ ...p, setup: false }))} className="absolute top-10 right-10 p-2 font-black font-sans font-bold font-bold"><Icon name="x" size={32} /></button>
+                                    <div className="bg-blue-600 p-4 rounded-3xl mb-4 text-white shadow-xl inno-bold font-sans font-bold font-bold"><Icon name="settings" size={40} /></div>
+                                    <h3 className="text-3xl uppercase italic font-sans font-bold font-bold font-bold">System Configuration</h3>
+                                </div>
+                                <div className="flex-1 px-14 py-10 overflow-y-auto grid grid-cols-2 gap-12 custom-scroll inno-bold font-sans font-bold font-bold font-bold">
+                                    <div className="space-y-8 font-black font-bold font-bold">
+                                        <FormField label="회사명"><input value={settings.companyName} onChange={e => setSettings({ ...settings, companyName: e.target.value })} className="inno-input font-bold" /></FormField>
+                                        <FormField label="회사 주소"><input value={settings.companyAddress} onChange={e => setSettings({ ...settings, companyAddress: e.target.value })} className="inno-input font-bold" /></FormField>
+                                        <div className="grid grid-cols-2 gap-4 font-sans font-bold font-bold"><FormField label="전화"><input value={settings.companyPhone} onChange={e => setSettings({ ...settings, companyPhone: e.target.value })} className="inno-input font-bold" /></FormField><FormField label="팩스"><input value={settings.companyFax} onChange={e => setSettings({ ...settings, companyFax: e.target.value })} className="inno-input font-bold" /></FormField></div>
+                                        <FormField label="로고 (PNG 투명 지원)"><div className="h-24 bg-slate-50 border-2 border-dashed flex items-center justify-center relative group rounded-2xl font-bold">{settings.companyLogo ? <img src={settings.companyLogo} className="h-full object-contain img-m" style={{ display: 'block', backgroundColor: 'transparent' }} /> : <Icon name="image" size={32} />}<label className="absolute inset-0 bg-black/20 opacity-0 hover:opacity-100 cursor-pointer flex items-center justify-center text-white text-[10px] font-black font-sans font-bold">변경<input type="file" className="hidden font-bold" onChange={async e => { if (e.target.files?.[0]) setSettings({ ...settings, companyLogo: await imageLib.optimize(e.target.files[0], 400) }) }} /></label></div></FormField>
+                                        <FormField label="Gemini API Key"><input type="password" value={settings.geminiKey} onChange={e => setSettings({ ...settings, geminiKey: e.target.value })} className="inno-input font-bold" /></FormField>
+                                        <div>
+                                            <p className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2"><Icon name="align-center" size={13} /> 인쇄 머리말 / 꼬리말</p>
+                                            <div className="space-y-4">
+                                                <FormField label="머리말 (인쇄 상단)"><input value={settings.printHeader} onChange={e => setSettings({ ...settings, printHeader: e.target.value })} className="inno-input font-bold" /></FormField>
+                                                <FormField label="꼬리말 (인쇄 하단)"><input value={settings.printFooter} onChange={e => setSettings({ ...settings, printFooter: e.target.value })} className="inno-input font-bold" /></FormField>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="space-y-8 font-black font-sans font-bold font-bold">
+                                        <div className="grid grid-cols-2 gap-4 font-black font-sans font-bold font-bold font-bold"><FormField label="대표이사"><input value={settings.ceoName} onChange={e => setSettings({ ...settings, ceoName: e.target.value })} className="inno-input font-bold" /></FormField><FormField label="직함"><input value={settings.ceoTitle} onChange={e => setSettings({ ...settings, ceoTitle: e.target.value })} className="inno-input font-bold" /></FormField></div>
+                                        <FormField label="대표자 직인"><div className="flex items-center gap-6 inno-bold font-sans font-bold font-bold font-bold"><div className="w-16 h-16 bg-white border flex items-center justify-center shadow-inner rounded-xl font-bold font-bold">{settings.ceoStamp && <img src={settings.ceoStamp} className="h-full object-contain img-m" style={{ display: 'block', backgroundColor: 'transparent' }} />}</div><input type="file" className="text-[10px] font-bold" onChange={async e => { if (e.target.files?.[0]) setSettings({ ...settings, ceoStamp: await imageLib.optimize(e.target.files[0], 200) }) }} /></div></FormField>
+                                        <hr /><div className="grid grid-cols-2 gap-4 font-black font-sans font-bold font-bold font-bold font-bold"><FormField label="담당 엔지니어"><input value={settings.managerName} onChange={e => setSettings({ ...settings, managerName: e.target.value })} className="inno-input font-bold" /></FormField><FormField label="직함"><input value={settings.managerTitle} onChange={e => setSettings({ ...settings, managerTitle: e.target.value })} className="inno-input font-bold" /></FormField></div>
+                                        <FormField label="담당자 직인/사인"><div className="flex items-center gap-6 inno-bold font-sans font-bold font-bold font-bold font-bold font-bold font-bold"><div className="w-16 h-16 bg-white border flex items-center justify-center shadow-inner rounded-xl font-bold font-bold">{settings.managerStamp && <img src={settings.managerStamp} className="h-full object-contain img-m" style={{ display: 'block', backgroundColor: 'transparent' }} />}</div><input type="file" className="text-[10px] font-bold" onChange={async e => { if (e.target.files?.[0]) setSettings({ ...settings, managerStamp: await imageLib.optimize(e.target.files[0], 200) }) }} /></div></FormField>
+                                        <div className="bg-blue-50 p-6 rounded-[2rem] border border-blue-100 font-black font-bold font-bold font-bold font-bold"><p className="text-[11px] text-blue-600 mb-4 font-sans font-bold">인장 노출 선택</p><div className="flex gap-10 font-bold font-bold font-bold"><label className="flex items-center gap-2 cursor-pointer inno-bold font-bold font-bold"><input type="radio" checked={settings.footerTarget === 'CEO'} onChange={() => setSettings({ ...settings, footerTarget: 'CEO' })} className="w-5 h-5 accent-blue-600 font-bold" /><span className="text-sm font-bold">대표이사</span></label><label className="flex items-center gap-2 cursor-pointer inno-bold font-bold font-bold"><input type="radio" checked={settings.footerTarget === 'MANAGER'} onChange={() => setSettings({ ...settings, footerTarget: 'MANAGER' })} className="w-5 h-5 accent-blue-600 font-bold" /><span className="text-sm font-black font-bold">담당자</span></label></div></div>
+                                    </div>
+                                </div>
+                                <div className="p-10 bg-slate-50 border-t font-black font-bold font-bold font-bold font-bold font-bold"><button onClick={() => { localStorage.setItem('inno_pro_v115_key', imageLib.enc(settings.geminiKey)); setModals(p => ({ ...p, setup: false })); notify("설정이 저장되었습니다.", "success"); }} className="w-full py-6 bg-slate-900 text-white rounded-[2rem] shadow-xl hover:bg-black transition-all font-black font-sans font-bold font-bold font-bold font-bold">저장 및 닫기</button></div>
+                            </div>
+                        </div>
+                    )}
+
+                    {modals.editor && editIdx !== null && (
+                        <div className="overlay-mask font-black font-sans font-bold">
+                            <div className="bg-white w-full max-w-5xl rounded-[3.5rem] overflow-hidden shadow-2xl flex h-[85vh] animate-fade-in font-sans font-black font-bold font-bold">
+                                <div className="flex-1 bg-slate-900 relative flex items-center justify-center p-10 overflow-hidden font-black font-bold">
+                                    <img src={formData.photos[editIdx].url} className="max-w-none shadow-2xl transition-transform duration-200 font-bold" style={{ transform: `rotate(${formData.photos[editIdx].settings.rotate}deg) scale(${formData.photos[editIdx].settings.zoom}) translate(${formData.photos[editIdx].settings.x}px, ${formData.photos[editIdx].settings.y}px)` }} />
+                                    <button onClick={() => setModals(p => ({ ...p, editor: false }))} className="absolute top-10 right-10 p-4 bg-white/10 rounded-full text-white font-bold hover:bg-white/20 font-black font-bold font-bold font-bold"><Icon name="x" size={28} /></button>
+                                </div>
+                                <div className="w-80 p-10 bg-white flex flex-col justify-between font-black font-sans font-bold font-bold">
+                                    <div className="space-y-8 font-black font-bold font-bold">
+                                        <h3 className="text-2xl font-black uppercase italic border-b pb-4 text-slate-800 font-black font-bold">Precision Editor</h3>
+                                        <div className="space-y-6 font-bold">
+                                            <label className="inno-label font-bold">Zoom & Crop</label>
+                                            <input type="range" min="0.5" max="3.5" step="0.1" value={formData.photos[editIdx].settings.zoom} onChange={e => setFormData({ ...formData, photos: formData.photos.map((pt, i) => i === editIdx ? { ...pt, settings: { ...pt.settings, zoom: parseFloat(e.target.value) } } : pt) })} className="w-full accent-blue-600 font-bold" />
+                                            <label className="inno-label font-bold font-bold">Move X/Y</label>
+                                            <input type="range" min="-500" max="500" step="1" value={formData.photos[editIdx].settings.x} onChange={e => setFormData({ ...formData, photos: formData.photos.map((pt, i) => i === editIdx ? { ...pt, settings: { ...pt.settings, x: parseInt(e.target.value) } } : pt) })} className="w-full accent-slate-500 mb-2 font-bold" />
+                                            <input type="range" min="-500" max="500" step="1" value={formData.photos[editIdx].settings.y} onChange={e => setFormData({ ...formData, photos: formData.photos.map((pt, i) => i === editIdx ? { ...pt, settings: { ...pt.settings, y: parseInt(e.target.value) } } : pt) })} className="w-full accent-slate-500 font-bold" />
+                                        </div>
+                                    </div>
+                                    <button onClick={() => setModals(p => ({ ...p, editor: false }))} className="w-full py-6 bg-[#2d62ed] text-white rounded-[2rem] shadow-xl font-black font-sans font-bold font-bold">편집 완료</button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {modals.save && (
+                        <div className="overlay-mask font-sans font-bold font-bold">
+                            <div className="bg-white w-full max-w-md rounded-[3rem] shadow-2xl p-12 text-center space-y-8 animate-fade-in font-black font-sans font-bold font-bold">
+                                <div className="bg-[#2d62ed] w-20 h-20 rounded-[2rem] flex items-center justify-center text-white mx-auto shadow-xl font-bold font-bold font-bold"><Icon name="save" size={40} /></div>
+                                <h3 className="text-2xl font-black uppercase italic font-sans font-bold font-bold font-bold">Save Project As...</h3>
+                                <div className="text-left font-bold font-sans font-bold font-bold">
+                                    <FormField label="파일명 설정">
+                                        <div className="relative font-black font-sans font-bold font-bold">
+                                            <input value={fName} onChange={e => setFName(e.target.value)} className="inno-input font-sans font-bold font-bold" /><span className="absolute right-6 top-1/2 -translate-y-1/2 text-slate-300 font-mono font-black font-bold font-bold">.json</span>
+                                        </div>
+                                    </FormField>
+
+                                    {/* 📌 마지막 저장 정보 표시 영역 */}
+                                    <div className="mt-4 p-4 bg-slate-50 rounded-2xl border border-dashed border-slate-200 font-sans">
+                                        <p className="text-[10px] text-slate-400 font-black uppercase mb-1 tracking-widest">Current Status</p>
+                                        <div className="space-y-1">
+                                            <p className="text-[12px] text-blue-600 font-bold flex items-center gap-2">
+                                                <Icon name="link" size={12} /> {currentFileHandle ? currentFileHandle.name : "연결된 파일 없음"}
+                                            </p>
+                                            {lastSaveTime && (
+                                                <p className="text-[11px] text-slate-400 font-medium">마지막 저장: {lastSaveTime}</p>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="flex gap-4 font-black font-sans font-black font-bold font-bold font-bold font-bold font-bold">
+                                    <button onClick={() => setModals(p => ({ ...p, save: false }))} className="flex-1 py-5 bg-slate-100 rounded-2xl font-bold font-sans font-bold font-bold">취소</button>
+                                    <button onClick={handleSaveFileWithPicker} className="flex-1 py-5 bg-[#2d62ed] text-white rounded-2xl shadow-lg font-bold font-sans font-bold font-bold font-bold">저장 위치 선택</button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {modals.ai && (
+                        <div className="overlay-mask font-sans font-bold font-black font-bold font-bold">
+                            <div className="bg-white w-full max-w-5xl rounded-[3.5rem] shadow-2xl overflow-hidden flex flex-col h-[80vh] border inno-bold animate-fade-in font-bold font-bold">
+                                <div className="p-8 border-b flex items-center justify-between bg-slate-50 font-black font-sans font-black font-black font-bold font-sans font-bold font-bold font-bold font-bold font-bold"><div className="flex items-center gap-4 font-black font-bold font-bold font-bold"><div className="bg-indigo-600 p-3 rounded-2xl text-white shadow-lg font-bold font-bold"><Icon name="arrow-right-left" size={28} /></div><h3 className="text-2xl text-slate-800 font-bold font-bold font-bold">AI 분석 결과 비교</h3></div><button onClick={() => setModals(p => ({ ...p, ai: false }))} className="p-2 inno-bold font-sans font-bold font-bold font-bold font-bold font-bold font-bold font-bold font-bold font-bold font-bold font-bold"><Icon name="x" size={32} /></button></div>
+                                <div className="flex-1 flex overflow-hidden font-black font-bold font-bold">
+                                    <div className="flex-1 p-10 border-r flex flex-col font-black font-bold font-bold font-bold"><span className="inno-label font-bold font-bold font-bold">Original</span><div className="flex-1 bg-slate-50 rounded-[2rem] p-8 text-slate-500 overflow-y-auto italic report-sync-text font-bold font-bold font-bold font-bold">{aiBuf.original}</div></div>
+                                    <div className="flex-1 p-10 flex flex-col bg-indigo-50/20 font-black font-sans font-bold font-bold font-bold font-bold"><span className="inno-label text-indigo-600 font-bold font-bold font-bold font-bold">Refined Proposal</span><div className="flex-1 bg-white border-2 border-indigo-100 rounded-[2rem] p-8 text-slate-800 overflow-y-auto leading-[1.9] shadow-xl report-sync font-black font-bold font-bold font-bold font-bold">{aiBuf.suggested}</div></div>
+                                </div>
+                                <div className="p-8 bg-slate-50 border-t flex justify-end gap-5 font-black font-sans font-black font-bold font-bold font-bold font-bold font-bold font-bold font-bold font-bold"><button onClick={() => setModals(p => ({ ...p, ai: false }))} className="px-10 py-5 bg-white border rounded-[1.5rem] inno-bold font-bold font-bold font-bold font-bold">취소</button><button onClick={() => { setFormData(p => ({ ...p, [aiBuf.field]: aiBuf.suggested })); setModals(p => ({ ...p, ai: false })); }} className="px-14 py-5 bg-indigo-600 text-white rounded-[1.5rem] shadow-xl font-black font-sans font-bold font-bold font-bold font-bold font-bold font-bold">내용 적용하기</button></div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+
+</html>
